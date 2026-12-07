@@ -4,13 +4,17 @@ using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 using Il2CppAssets.Scripts.Unity.UI_New.Popups;
 using MelonLoader;
 using BTD_Mod_Helper;
+using BTD_Mod_Helper.Api;
 using BTD_Mod_Helper.Api.Helpers;
 using BTD_Mod_Helper.Api.ModOptions;
 using BTD_Mod_Helper.Extensions;
+using BTD_Mod_Helper.UI.Menus;
 using FasterForward;
 using HarmonyLib;
 using Il2CppAssets.Scripts;
+using Il2CppAssets.Scripts.Simulation;
 using Il2CppAssets.Scripts.Unity.UI_New.Upgrade;
+using Il2CppTMPro;
 using UnityEngine;
 using UnityEngine.InputSystem.Utilities;
 
@@ -27,10 +31,10 @@ public class FasterForwardMod : BloonsTD6Mod
         displayName = "First Speed Hotkey"
     };
 
-    public static readonly ModSettingInt Speed1 = new(3)
+    public static readonly ModSettingDouble Speed1 = new(3)
     {
         displayName = "First Speed",
-        min = 1,
+        min = 0.1,
         max = 100
     };
 
@@ -39,10 +43,10 @@ public class FasterForwardMod : BloonsTD6Mod
         displayName = "Second Speed Hotkey"
     };
 
-    public static readonly ModSettingInt Speed2 = new(5)
+    public static readonly ModSettingDouble Speed2 = new(5)
     {
         displayName = "Second Speed",
-        min = 1,
+        min = 0.1,
         max = 100
     };
 
@@ -51,10 +55,10 @@ public class FasterForwardMod : BloonsTD6Mod
         displayName = "Third Speed Hotkey"
     };
 
-    public static readonly ModSettingInt Speed3 = new(10)
+    public static readonly ModSettingDouble Speed3 = new(10)
     {
         displayName = "Third Speed",
-        min = 1,
+        min = 0.1,
         max = 100
     };
 
@@ -63,16 +67,22 @@ public class FasterForwardMod : BloonsTD6Mod
         displayName = "Fourth Speed Hotkey"
     };
 
-    public static readonly ModSettingInt Speed4 = new(25)
+    public static readonly ModSettingDouble Speed4 = new(25)
     {
         displayName = "Fourth Speed",
-        min = 1,
+        min = 0.1,
         max = 100
     };
 
     public static readonly ModSettingHotkey SpeedCustom = new(KeyCode.F5)
     {
         displayName = "Custom Speed Hotkey"
+    };
+
+    public static readonly ModSettingHotkey OpenSettings = new(KeyCode.F6)
+    {
+        displayName = "Open Settings Hotkey",
+        description = "Opens these settings while in a game"
     };
 
     private static readonly ModSettingBool ShowMessages = new(true)
@@ -106,13 +116,23 @@ public class FasterForwardMod : BloonsTD6Mod
         {
             SetCustomSpeed();
         }
+
+        if (OpenSettings.JustPressed() && InGame.instance != null && !ModContent.GetInstance<ModSettingsMenu>().IsOpen)
+        {
+            ModSettingsMenu.Open(this);
+        }
     }
 
     public static void SetCustomSpeed()
     {
-        PopupScreen.instance.ShowSetValuePopup("Custom Fast Forward Speed",
+        PopupScreen.instance.ShowSetNamePopup("Custom Fast Forward Speed",
             "Sets the Fast Forward speed to the specified value",
-            new Action<int>(s => SetSpeed(Mathf.Clamp(s, 1, 100))), (int) TimeHelper.OverrideFastForwardTimeScale);
+            new Action<string>(s =>
+            {
+                if (double.TryParse(s, out var speed)) SetSpeed(Math.Clamp(speed, 0.1, 100));
+            }), TimeHelper.OverrideFastForwardTimeScale.ToString());
+        PopupScreen.instance.ModifyField(field =>
+            field.characterValidation = TMP_InputField.CharacterValidation.Decimal);
     }
 
     public static void SetSpeed(double speed)
@@ -150,6 +170,27 @@ public class FasterForwardMod : BloonsTD6Mod
             {
                 // 3x to make the default speed like it is while fast forwarded
                 __instance.popupTimer += 3 * Time.unscaledDeltaTime - Time.fixedUnscaledDeltaTime;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Apply speeds below 1x without fast forward too (runs after Mod Helper sets the time scale)
+    /// </summary>
+    [HarmonyPatch(typeof(TimeManager), nameof(TimeManager.Update))]
+    internal static class TimeManager_Update
+    {
+        [HarmonyPostfix]
+        [HarmonyPriority(HarmonyLib.Priority.Last)]
+        internal static void Postfix()
+        {
+            if (InGame.instance == null || InGame.Bridge == null) return;
+
+            if (TimeHelper.OverrideFastForwardTimeScale < 1 &&
+                !TimeManager.FastForwardActive &&
+                !TimeManager.inBetweenRounds)
+            {
+                Time.timeScale *= (float) TimeHelper.OverrideFastForwardTimeScale;
             }
         }
     }

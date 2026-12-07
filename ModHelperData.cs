@@ -18,5 +18,6 @@ public static class ModHelperData
         F3: 10x Speed
         F4: 25x Speed
         F5: Custom Speed
+        F6: Open Settings
         """;
 }

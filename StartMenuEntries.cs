@@ -23,9 +23,9 @@ public class Speed : ModStartMenuEntry, IModSettings
 
 public abstract class SpeedEntry : ModStartMenuEntry<Speed>
 {
-    public abstract int Speed { get; }
+    public abstract double Speed { get; }
 
-    public override string DisplayName => $"{Speed:N0}x";
+    public override string DisplayName => $"{Speed:0.##}x";
 
     public override void StartMenuEntryClicked() => FasterForwardMod.SetSpeed(Speed);
 
@@ -34,22 +34,22 @@ public abstract class SpeedEntry : ModStartMenuEntry<Speed>
 
 public class Speed1 : SpeedEntry
 {
-    public override int Speed => FasterForwardMod.Speed1;
+    public override double Speed => FasterForwardMod.Speed1;
 }
 
 public class Speed2 : SpeedEntry
 {
-    public override int Speed => FasterForwardMod.Speed2;
+    public override double Speed => FasterForwardMod.Speed2;
 }
 
 public class Speed3 : SpeedEntry
 {
-    public override int Speed => FasterForwardMod.Speed3;
+    public override double Speed => FasterForwardMod.Speed3;
 }
 
 public class Speed4 : SpeedEntry
 {
-    public override int Speed => FasterForwardMod.Speed4;
+    public override double Speed => FasterForwardMod.Speed4;
 }
 
 public class Custom : ModStartMenuEntry<Speed>
