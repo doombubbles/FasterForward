@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- The hotkey speeds and the custom speed can now be decimals, including below 1 for slow motion (e.g. 0.5x)
+- Speeds below 1x also apply when fast forward is off
+- Added a hotkey (default F6) to open the Mod Settings while in a game
+
 ## [1.1.6] - 2025-12-08
 
 - Added a setting to toggle whether the ingame message popups are shown when changing speed

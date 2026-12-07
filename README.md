@@ -19,6 +19,8 @@ F4: 25x Speed
 
 F5: Custom Speed
 
+F6: Open Settings
+
 Hotkeys are customizable in the Mod Settings page
 
 [![Requires BTD6 Mod Helper](https://raw.githubusercontent.com/gurrenm3/BTD-Mod-Helper/master/banner.png)](https://github.com/gurrenm3/BTD-Mod-Helper#readme)
